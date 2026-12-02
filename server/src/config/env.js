@@ -33,5 +33,7 @@ export const config = Object.freeze({
   mongoUri: required("MONGODB_URI"),
   accessTokenSecret,
   refreshTokenSecret,
-  GROQ_API_KEY:required("GROQ_API_KEY")
+  GROQ_API_KEY: required("GROQ_API_KEY"),
+  TAVILY_URL: process.env.TAVILY_URL,
+  COHERE_API_KEY: process.env.COHERE_API_KEY
 });

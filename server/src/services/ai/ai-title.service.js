@@ -19,7 +19,8 @@ const structureModel = model.withStructuredOutput(z.object({
  */
 
 export const generateTitle = async(message) => { 
-    const systemMessage = new SystemMessage(`
+    try {
+        const systemMessage = new SystemMessage(`
         You are an AI assistant that generates a title for a conversation based on the user's message.
         ## Follow these rules to generate the title:
         1. The title should be concise and accurately reflect the content of the user's message.
@@ -29,7 +30,10 @@ export const generateTitle = async(message) => {
         5. Focus on the main topic or intent of the user's message to create a relevant title.
 
         `)
-    const humanMessage = new HumanMessage(message);
-    const response = await structureModel.invoke([systemMessage, humanMessage]);
-    return response;
+        const humanMessage = new HumanMessage(message);
+        const response = await structureModel.invoke([systemMessage, humanMessage]);
+        return response;
+    } catch (error) {
+        console.log("Title generation error:", error);
+    }
 }

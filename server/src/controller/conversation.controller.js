@@ -5,8 +5,21 @@ import { sendSuccess } from "../utils/apiResponse.js";
 import { generateTitle } from './../services/ai/ai-title.service.js';
 import { createConversation, findConversationByIdAndUser, getAllConversationsByUser } from '../DAO/conversation.dao.js';
 import { findMessagesByConversation, createMessage } from '../DAO/message.dao.js';
-import { AIMessage, HumanMessage } from "langchain";
+import { AIMessage,AIMessageChunk, createAgent, HumanMessage, SystemMessage } from "langchain";
 import model from "../services/ai/main.service.js";
+import { MCPAdapter } from "@langchain/mcp-adapters";
+
+
+const adapter = new MCPAdapter({
+    servers: {
+        tavily: {
+            url: config.TAVILY_URL
+        }
+    }
+})
+
+const tools = await adapter.listTools()
+
 /**
  * @POST
  * @route /api/v1/conversation
@@ -20,16 +33,16 @@ export const handleMessage = asyncHandler(async (req, res, next) => {
     let conversation = null;
     if (!conversationId) {
         const { title } = await generateTitle(content);
-        console.log(title);
-        conversation = await createConversation(user.id, title);
+
+        conversation = await createConversation(user._id, title);
     }
     else {
-        conversation = await findConversationByIdAndUser({ conversationId, userId: user.id });
+        conversation = await findConversationByIdAndUser(conversationId, user._id);
         if (!conversation) {
             return next(new AppError(404, 'Conversation not found'));
         }
     }
-    const messages = (await findMessagesByConversation(conversationId)).map(msg => {
+    const messages = (await findMessagesByConversation(conversation._id)).map(msg => {
         if (msg.role === 'user') {
             return new HumanMessage(msg.content);
         }
@@ -39,7 +52,6 @@ export const handleMessage = asyncHandler(async (req, res, next) => {
         return null
     }).filter(Boolean);
     messages.push(new HumanMessage(content));
-
     // set headers for server sent events(SSE)
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
@@ -54,15 +66,29 @@ export const handleMessage = asyncHandler(async (req, res, next) => {
         conversationId: conversation.id
     })
 
+    const agent = createAgent({
+        model,
+        tools
+    })
+
     let aiChunk = null;
-    const stream = await model.stream(messages);
-    for await (const chunk of stream) {
-        if (aiChunk == null) {
-            aiChunk = chunk;
-        } else {
-            aiChunk = aiChunk.concat(chunk);
+    const stream = await agent.stream({
+        messages: [
+            new SystemMessage(`
+                - Your name is Downbot
+                `),
+            ...messages
+        ]
+    }, { streamMode: "messages" });
+    for await (const [chunk] of stream) {
+        if (AIMessageChunk.isInstance(chunk)) {
+            if (aiChunk == null) {
+                aiChunk = chunk;
+            } else {
+                aiChunk = aiChunk.concat(chunk);
+            }
+            res.write(`data:${JSON.stringify({ chunk: chunk.content })}\n\n`);
         }
-        res.write(`data:${JSON.stringify(chunk.content)}\n\n`);
     }
 
     // End of SSE
@@ -99,6 +125,6 @@ export const getMessagesByConversation = asyncHandler(async (req, res, next) => 
     if (!conversation) {
         return next(new AppError(404, 'Conversation not found'));
     }
-    const messages = await findMessagesByConversation(conversationId);
+    const messages = (await findMessagesByConversation(conversationId)).filter(message=>message.role!=='tool');
     return sendSuccess(res, 200, 'Messages fetched successfully', { messages });
 })
