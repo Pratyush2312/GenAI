@@ -12,7 +12,7 @@ import {
 import { Brand } from "../../../auth/ui/components/Brand.jsx";
 import { Spinner } from "../../../auth/ui/components/Feedback.jsx";
 import { useSignOut } from "../../../auth/hooks/useAuth.js";
-import { useConversationListLoader } from "../../hooks/useConversation.js";
+import { useConversationListLoader } from "../../hooks/useConversation.jsx";
 import {
   conversationSelected,
   newConversationOpened,

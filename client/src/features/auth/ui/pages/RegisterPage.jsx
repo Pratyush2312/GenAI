@@ -1,6 +1,6 @@
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { Link } from "react-router";
-import { useAuthForm } from "../../hooks/useAuth.js";
+import { useAuthForm } from "../../hooks/useAuthForm.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { AuthLayout } from "../components/AuthLayout.jsx";
 import { FormField } from "../components/FormField.jsx";

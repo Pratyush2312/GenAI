@@ -12,12 +12,29 @@
   --color-canvas: #f7f7f4;
   --color-surface: #ffffff;
   --color-brand-panel: #345f4a;
+  --color-forest: #345f4a;
+  --color-forest-hover: #284b3a;
+  --color-on-forest: #ffffff;
+  --color-sage: #e4eee6;
   --color-border: rgb(23 23 23 / 10%);
   --color-accent: #345f4a;
+  --color-line: rgb(23 23 23 / 10%);
   --color-field-border: rgb(23 23 23 / 11%);
+  --color-field-line: rgb(23 23 23 / 11%);
+  --color-chip-line: rgb(52 95 74 / 20%);
+  --color-art-line: rgb(52 95 74 / 12%);
+  --color-art-back: #eef3ee;
+  --color-art-mid: #e6eee7;
+  --color-art-card: #ffffff;
+  --color-bar-strong: #b5c8b7;
+  --color-bar-soft: #dfe8e0;
+  --color-placeholder: #a4a39d;
   --color-error-bg: #fef2f2;
   --color-error-border: #fecaca;
   --color-error-text: #b91c1c;
+  --color-error-soft: #fef2f2;
+  --color-error-line: #fecaca;
+  --color-error: #b91c1c;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -29,15 +46,29 @@
   --color-canvas: #171a18;
   --color-surface: #222724;
   --color-brand-panel: #252f2a;
+  --color-forest: #8db99b;
+  --color-forest-hover: #a1c9ad;
+  --color-on-forest: #18211b;
+  --color-sage: #2b3b31;
   --color-border: rgb(241 242 237 / 12%);
+  --color-line: rgb(241 242 237 / 12%);
   --color-field-border: rgb(241 242 237 / 18%);
+  --color-field-line: rgb(241 242 237 / 18%);
+  --color-chip-line: rgb(141 185 155 / 28%);
+  --color-art-line: rgb(141 185 155 / 18%);
+  --color-art-back: #29362e;
+  --color-art-mid: #26332b;
+  --color-art-card: #222724;
+  --color-bar-strong: #536e5b;
+  --color-bar-soft: #35473a;
+  --color-placeholder: #858b83;
   --color-error-bg: #382326;
   --color-error-border: #63373d;
   --color-error-text: #ffc9cb;
-}
-
-[data-theme="dark"] .text-accent {
-  color: #8db99b;
+  --color-error-soft: #382326;
+  --color-error-line: #63373d;
+  --color-error: #ffc9cb;
+  --color-accent: #8db99b;
 }
 
 * {
@@ -71,12 +102,12 @@ input {
 }
 
 .field::placeholder {
-  color: #a4a39d;
+  color: var(--color-placeholder);
 }
 
 .field:focus {
-  border-color: #345f4a;
-  box-shadow: 0 0 0 3px rgb(52 95 74 / 12%);
+  border-color: var(--color-forest);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-forest) 16%, transparent);
 }
 
 .auth-error {

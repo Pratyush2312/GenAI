@@ -2,6 +2,7 @@ import { memo } from "react";
 import { useSelector } from "react-redux";
 import { Menu } from "lucide-react";
 import { selectCurrentTitle } from "../../state/conversation.slice.js";
+import { ThemeToggle } from "../../../../theme/ThemeToggle.jsx";
 
 export const ChatHeader = memo(function ChatHeader({ onOpenSidebar }) {
   const title = useSelector(selectCurrentTitle);
@@ -14,7 +15,10 @@ export const ChatHeader = memo(function ChatHeader({ onOpenSidebar }) {
         className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-sage lg:hidden">
         <Menu size={19} />
       </button>
-      <h1 className="truncate font-display text-base font-semibold">{title}</h1>
+      <h1 className="min-w-0 flex-1 truncate font-display text-base font-semibold">
+        {title}
+      </h1>
+      <ThemeToggle />
     </header>
   );
 });

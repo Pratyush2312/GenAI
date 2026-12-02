@@ -9,6 +9,7 @@ export class ConversationApiError extends Error {
 }
 
 export function getConversationError(error) {
+    console.log(error)
     if (error instanceof ConversationApiError) return error.message;
     if (error instanceof TypeError) return 'We could not reach Downbot. Check your connection and try again.';
     console.error('Unexpected conversation error:', error);

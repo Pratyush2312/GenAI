@@ -7,7 +7,7 @@ import {
   ProtectedRoute,
   SessionGate,
 } from "../features/auth/UI/components/SessionGate.jsx";
-import { ChatPage } from "../features/conversation/UI/pages/ChatPage.jsx";
+import { ChatPage } from "../features/conversation/ui/pages/ChatPage.jsx";
 import { NotFoundPage } from "./NotFoundPage.jsx";
 
 export const routes = [
