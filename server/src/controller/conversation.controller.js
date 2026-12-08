@@ -5,10 +5,10 @@ import { sendSuccess } from "../utils/apiResponse.js";
 import { generateTitle } from './../services/ai/ai-title.service.js';
 import { createConversation, findConversationByIdAndUser, getAllConversationsByUser } from '../DAO/conversation.dao.js';
 import { findMessagesByConversation, createMessage } from '../DAO/message.dao.js';
-import { AIMessage,AIMessageChunk, createAgent, HumanMessage, SystemMessage } from "langchain";
+import { AIMessage, AIMessageChunk, createAgent, HumanMessage, SystemMessage } from "langchain";
 import model from "../services/ai/main.service.js";
 import { MCPAdapter } from "@langchain/mcp-adapters";
-
+import { getUserContext, setUserContext } from '../services/ai/tools/memory.tool.js'
 
 const adapter = new MCPAdapter({
     servers: {
@@ -68,7 +68,7 @@ export const handleMessage = asyncHandler(async (req, res, next) => {
 
     const agent = createAgent({
         model,
-        tools
+        tools: [setUserContext, getUserContext, ...tools]
     })
 
     let aiChunk = null;
@@ -79,7 +79,11 @@ export const handleMessage = asyncHandler(async (req, res, next) => {
                 `),
             ...messages
         ]
-    }, { streamMode: "messages" });
+    }, {
+        streamMode: "messages", configurable: {
+            userId: user._id
+        }
+    });
     for await (const [chunk] of stream) {
         if (AIMessageChunk.isInstance(chunk)) {
             if (aiChunk == null) {
@@ -125,6 +129,6 @@ export const getMessagesByConversation = asyncHandler(async (req, res, next) => 
     if (!conversation) {
         return next(new AppError(404, 'Conversation not found'));
     }
-    const messages = (await findMessagesByConversation(conversationId)).filter(message=>message.role!=='tool');
+    const messages = (await findMessagesByConversation(conversationId)).filter(message => message.role !== 'tool');
     return sendSuccess(res, 200, 'Messages fetched successfully', { messages });
 })

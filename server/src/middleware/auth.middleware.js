@@ -22,5 +22,6 @@ export const requireAuth = asyncHandler(async (req, res, next) => {
   const user = await findUserById(payload.id);
   if (!user) throw new AppError(401, "Unauthorized");
   req.user = user;
+  console.log(user._id);
   next();
 });
